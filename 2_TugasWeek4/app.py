@@ -17,18 +17,7 @@ def load_image_from_url(url, maxsize = (200, 200)):
     except Exception as e:
         print(f"Gagal load gambar: {e}")
         return None
-    
-def load_video_from_ulr(url, maxsize = (200,200)):
-    try:
-       video =  cv2.VideoCapture(url)
-       while(True):
-           ret, frame, video.read()
-           if frame is not None:
-               
-    except Exception as e:
-        print(f"Gagal load video: {e}")
-        return None
-
+        
 # Function Crawl Action
 def crawl_action():
     mode = combo.get()
