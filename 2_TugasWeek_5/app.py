@@ -6,7 +6,7 @@ from tkinter import ttk
 
 root = tk.Tk()
 root.title("Aplikasi Regular Expression Sederhana")
-root.geometry("500x400")
+root.geometry("500x500")
 
 
 tk.Label(root, text="Method Search").grid(row=0, column=0, padx=10, pady=20, sticky="w")
@@ -17,10 +17,10 @@ combobox_method.grid(row=0, column=1, padx=5)
 
 #nanti diganti bagian ini, 
 tk.Label(root, text="Pattern").grid(row=1, column=0, padx=10, pady=20, sticky="w")
-combobox_pattern = ttk.Combobox(root, values=["Email", "URL", "Indonesian Phone Number"], state="readonly")
-combobox_pattern.current(0)
-combobox_pattern.grid(row=1, column=1, padx=5)
+input_text = tk.Text(root, height=1, width=30)
+input_text.grid(row=1, column=1, columnspan=4, padx=10, pady=10)
 
+tk.Label(root, text="Input Text").grid(row=2, column=0, padx=10, pady=20, sticky="w")
 input_text = tk.Text(root, height=10, width=50)
 input_text.grid(row=3, column=0, columnspan=4, padx=10, pady=10)
 
