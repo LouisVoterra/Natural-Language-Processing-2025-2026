@@ -32,3 +32,7 @@ output_text = tk.Text(root, height=10, width=50)
 
 
 root.mainloop()
+
+
+
+#backend nya  langsung tulis sini ae, pake method haruse ok
