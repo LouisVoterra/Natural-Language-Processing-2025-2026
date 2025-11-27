@@ -2,6 +2,9 @@ import nltk
 import mysql.connector 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from flask import Flask, render_template, request
+
+app = Flask(__name__) #inisialisasi
 
 
 nltk.download('punkt')
@@ -19,6 +22,7 @@ mydb = mysql.connector.connect(host="localhost", user="root", password="", datab
 stop_words = set(stopwords.words('english'))
 
 
+#=======================[METHOD]==================================
 
 def takeQuestionWord(question):
     question_arr = ['what','where','why','who','when','how']
@@ -119,38 +123,56 @@ def getSynonyms(word):
                 syn.append(lemma.name())
     return syn
 
-#Input output
+#=======================[INPUT OUTPUT]==================================
 
-questions = input("Ask me anything: ")
-questionWord = takeQuestionWord(questions)
-keyword = keywordExtractor(questions)
+@app.route("/")
+def home():
+    return render_template("index.html")
 
-print(questionWord)
 
-if questionWord == "": 
-    print("Question sentence format is incorrect")
-else:
-    print(keyword, "\n")
-    answer = select(questionWord, keyword)
-    
-    if(answer != "no answer"):
-        print(answer)
+@app.route("/get")
+def get_bot_response():
+    # questions = input("Ask me anything: ")
+
+    questions = request.args.get('msg')
+    questionWord = takeQuestionWord(questions)
+    keyword = keywordExtractor(questions)
+
+    found = False
+
+    final_answer = "no answer"
+
+    print(questionWord)
+
+    if questionWord == "": 
+        print("Question sentence format is incorrect")
     else:
+        print(keyword, "\n")
+        answer = select(questionWord, keyword)
         
-        for key in keyword:
-            new_keyword = [word for word in keyword if word != key]
-            for syn in getSynonyms(key):
-                new_keyword.append(syn)
-                answer = select(questionWord, new_keyword)
-                
-                if(answer != "no answer"):
-                    print(answer)
-                    break
-                
-                
-                new_keyword = new_keyword[:-1] 
-        
-        if(answer == "no answer"):
-            print(answer)
-
-mydb.close()
+        if(answer != "no answer"):
+            final_answer = answer
+        else:
+            found = False
+            
+            for key in keyword:
+                new_keyword = [word for word in keyword if word != key]
+                for syn in getSynonyms(key):
+                    new_keyword.append(syn)
+                    answer = select(questionWord, new_keyword)
+                    
+                    if(answer != "no answer"):
+                        final_answer = answer
+                        found = True
+                        break
+                    
+                    
+                    new_keyword = new_keyword[:-1] 
+            
+                if found: break
+            if final_answer == "no answer":
+                final_answer = "No Answer"
+    return str(final_answer)
+    
+if __name__ == "__main__":
+    app.run(debug=True)
