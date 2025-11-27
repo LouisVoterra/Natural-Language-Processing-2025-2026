@@ -120,6 +120,7 @@
         var rawText = $("#textInput").val();
         if(rawText.trim() === "") return;
 
+
         
         var userHtml = '<div class="msg-wrapper user-wrapper">' + '<div class="msg-label">Me</div>' + '<div class="message user-msg">' + rawText + '</div>';
         $("#textInput").val("");
@@ -130,7 +131,7 @@
 
         
         $.get("/get", { msg: rawText }).done(function(data) {
-            var botHtml = '<div class="message bot-msg">' + data + '</div>';
+            var botHtml =   '<div class="msg-label">Xbot</div>' +'<div class="message bot-msg">' + data + '</div>';
             $("#chatbox").append(botHtml);
             document.getElementById('chatbox').scrollTop = document.getElementById('chatbox').scrollHeight;
         });
