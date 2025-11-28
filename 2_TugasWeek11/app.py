@@ -4,8 +4,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from flask import Flask, render_template, request
 
-app = Flask(__name__) #inisialisasi
-
+app = Flask(__name__)
 
 nltk.download('punkt')
 nltk.download('stopwords')
@@ -17,12 +16,10 @@ from nltk.tokenize import word_tokenize
 from nltk.stem import WordNetLemmatizer
 from nltk.tag import pos_tag
 
-
 mydb = mysql.connector.connect(host="localhost", user="root", password="", database="chatbot")
 stop_words = set(stopwords.words('english'))
 
-
-#=======================[METHOD]==================================
+# =======================[METHOD]==================================
 
 def takeQuestionWord(question):
     question_arr = ['what','where','why','who','when','how']
@@ -67,7 +64,6 @@ def select(questionWord, keyword):
             array_answer.append(row[0])
             array_keyword.append(row[1])
         return similarity(array_answer, array_keyword, words)
- 
 
 def findDB(questionWord, keyword):
     cursor = mydb.cursor()
@@ -77,7 +73,6 @@ def findDB(questionWord, keyword):
     
     if words == "":
         words = "; "
-    
     
     sql = "SELECT answer, keyword FROM question WHERE question_word = %s AND keyword LIKE %s"
     cursor.execute(sql, (questionWord, '%' + words + '%'))
@@ -99,7 +94,6 @@ def similarity(array_answer, array_keyword, words):
     if (sim > 0.5): 
         return array_answer[idx]
     else:
-        
         idx = i = sim = 0
         for ans in array_answer:
             tfidf = TfidfVectorizer()
@@ -111,11 +105,12 @@ def similarity(array_answer, array_keyword, words):
                 idx = i
             i += 1
         
-        if (sim > 0.5): return array_answer[idx]
-        else: return "no answer"
+        if (sim > 0.5): 
+            return array_answer[idx]
+        else: 
+            return "no answer"
 
 def getSynonyms(word):
-    
     syn = [] 
     for synset in wordnet.synsets(word):
         for lemma in synset.lemmas():
@@ -123,12 +118,11 @@ def getSynonyms(word):
                 syn.append(lemma.name())
     return syn
 
-#=======================[INPUT OUTPUT]==================================
+# =======================[INPUT OUTPUT]==================================
 
 @app.route("/")
 def home():
     return render_template("index.html")
-
 
 @app.route("/get")
 def get_bot_response():
@@ -165,7 +159,6 @@ def get_bot_response():
                         final_answer = answer
                         found = True
                         break
-                    
                     
                     new_keyword = new_keyword[:-1] 
             

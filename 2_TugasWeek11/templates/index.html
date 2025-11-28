@@ -10,6 +10,7 @@
             background-color: #f0f2f5; 
             font-family: sans-serif; 
         }
+
         .chat-container { 
             max-width: 500px; margin: 30px auto; 
             background: white; border-radius: 10px; 
@@ -31,19 +32,16 @@
             flex-direction: column; 
         }
 
-        /* buat label */
         .msg-wrapper {
             display: flex;
             flex-direction: column;
             margin-bottom: 15px;
             max-width: 80%;
         }
-       
         .user-wrapper {
             align-self: flex-end;
             align-items: flex-end; 
         }
-        
         .bot-wrapper {
             align-self: flex-start;
             align-items: flex-start; 
@@ -55,7 +53,6 @@
             color: #666;
             margin-bottom: 4px; 
         }
-
         .message { 
             margin-bottom: 15px; 
             padding: 10px 15px; 
@@ -73,8 +70,10 @@
             background: #e4e6eb; 
             color: black; 
             align-self: flex-start; 
-            border-bottom-left-radius: 5px; }
-        .input-area { 
+            border-bottom-left-radius: 5px; 
+        }
+
+        .input-area {
             padding: 20px; 
             border-top: 1px solid #ddd; 
             background: #fff; 
@@ -84,7 +83,9 @@
             flex: 1; padding: 10px; 
             border-radius: 20px; 
             border: 1px solid #ddd; 
-            outline: none; }
+            outline: none; 
+        }
+
         button { 
             margin-left: 10px; 
             background: #0084ff; 
@@ -100,7 +101,6 @@
     </style>
 </head>
 <body>
-
 <div class="chat-container">
     <div class="chat-header">
         Informatics Simple Chatbot
@@ -119,16 +119,12 @@
     function getBotResponse() {
         var rawText = $("#textInput").val();
         if(rawText.trim() === "") return;
-
-
         
         var userHtml = '<div class="msg-wrapper user-wrapper">' + '<div class="msg-label">Me</div>' + '<div class="message user-msg">' + rawText + '</div>';
         $("#textInput").val("");
         $("#chatbox").append(userHtml);
         
-        
         document.getElementById('chatbox').scrollTop = document.getElementById('chatbox').scrollHeight;
-
         
         $.get("/get", { msg: rawText }).done(function(data) {
             var botHtml =   '<div class="msg-label">Xbot</div>' +'<div class="message bot-msg">' + data + '</div>';
@@ -136,7 +132,6 @@
             document.getElementById('chatbox').scrollTop = document.getElementById('chatbox').scrollHeight;
         });
     }
-
     
     $("#textInput").keypress(function(e) {
         if(e.which == 13) {
@@ -144,6 +139,5 @@
         }
     });
 </script>
-
 </body>
 </html>
