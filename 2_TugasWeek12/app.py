@@ -1,46 +1,32 @@
 import nltk
 import numpy as np
+import docx  # <-- untuk membaca file .docx
 
 from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-# title = "Kali Brantas Meluap, 2 Desa Terendam Banjir Hampir 3 Meter"
-# ori_text = '''Peristiwa banjir bandang akhirnya terjadi lagi. 
-
-#             Banjir kali ini menimpa beberapa desa di daerah sekitar kali Brantas. 
-
-#             Banjir bandang tersebut diduga disebabkan karena intensitas hujan yang turun deras mulai jam 20.00 WIB hingga 06.00 WIB. 
-
-#             Setidaknya sudah 2 desa yang terendam akibat kejadian ini.
-
-#             Diperkirakan karena kejadian ini ada sekitar 165 kepala keluarga terpaksa kehilangan tempat tinggalnya. 
-
-#             Pemerintah juga sudah tanggap dengan memberikan bantuan yang diperlukan.
-
-#             Menurut catatan, sebelumnya juga pernah terjadi banjir di wilayah ini tepatnya sekitar 3 tahun yang lalu. 
-
-#             Namun diperkirakan, banjir bandang kali ini jauh lebih besar daripada tahun sebelumnya. 
-
-#             Dugaan sementara, kejadian ini akibat dari masyarakat kali Brantas sendiri yang membuang sampah sembarangan di sekitaran kali Brantas.'''
+def read_docx(file):
+    """Membaca isi file DOCX"""
+    document = docx.Document(file)
+    full_text = "\n".join([para.text for para in document.paragraphs])
+    return full_text
 
 
-def process_summarization(title,ori_text):
+def process_summarization(title, ori_text):
     if not ori_text:
         return ""
     
     # Preprocessing
-    # Split text to sentence
     sent_list = nltk.tokenize.sent_tokenize(ori_text)
     sent_list.append(title)
 
-    # Stopword and Stemming
+    # Stopword & Stemming
     stop_factory = StopWordRemoverFactory()
     stopword = stop_factory.create_stop_word_remover()
     stem_factory = StemmerFactory()
@@ -49,75 +35,59 @@ def process_summarization(title,ori_text):
     stop_clean = [stopword.remove(sent) for sent in sent_list]
     clean_data = [stemmer.stem(sent) for sent in stop_clean]
 
-    # Feature Extraction (TF-IDF)
+    # TF-IDF
     tvec = TfidfVectorizer()
     text_transform = tvec.fit_transform(clean_data)
 
-
     # Title Method
-    title_result = []
-    for i in range(len(clean_data)-1):
-        title_result.append(cosine_similarity(text_transform[i], text_transform[len(clean_data)-1]))
+    title_result = [
+        cosine_similarity(text_transform[i], text_transform[-1])
+        for i in range(len(clean_data)-1)
+    ]
 
     # Location Method
-    location_result = []
-    for i in range(len(clean_data)-1):
-        location_result.append(1 - (i / (len(clean_data)-1)))
+    location_result = [
+        1 - (i / (len(clean_data)-1))
+        for i in range(len(clean_data)-1)
+    ]
 
     # Frequency Method
-    frequency_result = []
-    for i in range(len(clean_data)-1):
-        frequency_result.append(np.sum(text_transform[i].toarray()))
+    frequency_result = [
+        np.sum(text_transform[i].toarray())
+        for i in range(len(clean_data)-1)
+    ]
 
-
+    # Aggregation Method
     aggregation_result = []
     for i in range(len(clean_data)-1):
         temp_result = 0.0
         for j in range(len(clean_data)-1):
-            if(i == j):
-                continue
-            else:
+            if i != j:
                 temp_result += cosine_similarity(text_transform[i], text_transform[j])
-        
         aggregation_result.append(temp_result)
 
-
-    # Combining All Methods
+    # Combine
     combine_result = []
     for i in range(len(clean_data)-1):
-        
-        val = title_result[i][0][0] + location_result[i] + frequency_result[i] * aggregation_result[i][0][0]
+        val = (
+            title_result[i][0][0]
+            + location_result[i]
+            + frequency_result[i] * aggregation_result[i][0][0]
+        )
         combine_result.append(val)
-        
-    # print("Similarity Combination :", combine_result)
 
     s = np.array(combine_result)
-    sort_index = np.flip(np.argsort(s)) 
+    sort_index = np.flip(np.argsort(s))
 
-    
     compression = round(len(clean_data) * 0.3)
-    if compression < 1: compression = 1 
-    
-    
+    if compression < 1:
+        compression = 1
+
     top_indexes = sort_index[:compression]
-    
-    
     sum_index = np.sort(top_indexes)
 
-    
-    final_summary = []
-    for i in sum_index:
-        final_summary.append(sent_list[i])
-
+    final_summary = [sent_list[i] for i in sum_index]
     return " ".join(final_summary)
-
-    # print("=======================Original Text===============")
-    # print("Title :", title)
-    # print("Text :", ori_text)
-    # print("\nSummary Index :", sum_index)
-    # print("\n===============Summary Result=============")
-    # for i in sum_index:
-    #     print(sent_list[i])
 
 
 @app.route('/', methods=['GET', 'POST'])
@@ -131,30 +101,42 @@ def index():
         text_input = request.form.get('input_text')
         file = request.files.get('input_file')
 
-        
+        # Jika upload file
         if file and file.filename != '':
             try:
-                
-                if file.filename.endswith('.txt'):
-                    text_input = file.read().decode('utf-8')
-                
+                filename = file.filename.lower()
+
+                if filename.endswith('.txt'):
+                    text = file.read().decode('utf-8').strip()
+
+                elif filename.endswith('.docx'):
+                    text = read_docx(file).strip()
+
+                else:
+                    text = ""
+
+                # Pisahkan original text dan title
+                parts = text.strip().split("\n")
+                parts = [p.strip() for p in parts if p.strip()]
+
+                if len(parts) >= 2:
+                    text_input = " ".join(parts[:-1])  # semua kecuali baris terakhir
+                    title_input = parts[-1]            # baris terakhir = title
+
             except Exception as e:
                 print(f"Error reading file: {e}")
 
-        
+        # Jika input manual
         if text_input and title_input:
             summary_result = process_summarization(title_input, text_input)
-        elif text_input and not title_input:
-           
-            temp_sentences = nltk.sent_tokenize(text_input)
-            temp_title = temp_sentences[0] if temp_sentences else "No Title"
-            summary_result = process_summarization(temp_title, text_input)
 
-    return render_template('index.html', 
-                           summary_result=summary_result,
-                           title_input=title_input,
-                           text_input=text_input)
+    return render_template(
+        'index.html',
+        summary_result=summary_result,
+        title_input=title_input,
+        text_input=text_input
+    )
+
 
 if __name__ == '__main__':
     app.run(debug=True)
-
