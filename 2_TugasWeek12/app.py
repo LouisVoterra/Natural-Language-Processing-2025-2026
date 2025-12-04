@@ -70,44 +70,41 @@ def process_summarization(title,ori_text):
         frequency_result.append(np.sum(text_transform[i].toarray()))
 
 
-    # Aggregation Method (BAGIAN YANG DIPERBAIKI STRUKTURNYA)
     aggregation_result = []
     for i in range(len(clean_data)-1):
         temp_result = 0.0
-        # Loop j harus masuk (inden) ke dalam loop i
         for j in range(len(clean_data)-1):
             if(i == j):
                 continue
             else:
                 temp_result += cosine_similarity(text_transform[i], text_transform[j])
         
-        # Append harus sejajar dengan for j (di dalam for i)
         aggregation_result.append(temp_result)
 
 
     # Combining All Methods
     combine_result = []
     for i in range(len(clean_data)-1):
-        # Logika tetap sama, hanya memastikan akses array benar
+        
         val = title_result[i][0][0] + location_result[i] + frequency_result[i] * aggregation_result[i][0][0]
         combine_result.append(val)
         
     # print("Similarity Combination :", combine_result)
 
     s = np.array(combine_result)
-    sort_index = np.flip(np.argsort(s)) # Urutkan dari nilai tertinggi
+    sort_index = np.flip(np.argsort(s)) 
 
-    # Ambil 30% dari jumlah kalimat
-    compression = round(len(clean_data) * 0.3)
-    if compression < 1: compression = 1 # Minimal 1 kalimat
     
-    # Ambil index terbaik
+    compression = round(len(clean_data) * 0.3)
+    if compression < 1: compression = 1 
+    
+    
     top_indexes = sort_index[:compression]
     
-    # Urutkan kembali index agar kalimat tampil urut sesuai teks asli
+    
     sum_index = np.sort(top_indexes)
 
-    # Susun hasil ringkasan
+    
     final_summary = []
     for i in sum_index:
         final_summary.append(sent_list[i])
