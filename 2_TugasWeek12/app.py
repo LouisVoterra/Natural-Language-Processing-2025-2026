@@ -1,22 +1,18 @@
 import nltk
 import numpy as np
-import docx  # <-- untuk membaca file .docx
-
+import docx  # pip install python-docx
 from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
 def read_docx(file):
-    """Membaca isi file DOCX"""
     document = docx.Document(file)
     full_text = "\n".join([para.text for para in document.paragraphs])
     return full_text
-
 
 def process_summarization(title, ori_text):
     if not ori_text:
@@ -89,7 +85,6 @@ def process_summarization(title, ori_text):
     final_summary = [sent_list[i] for i in sum_index]
     return " ".join(final_summary)
 
-
 @app.route('/', methods=['GET', 'POST'])
 def index():
     summary_result = ""
@@ -101,7 +96,6 @@ def index():
         text_input = request.form.get('input_text')
         file = request.files.get('input_file')
 
-        # Jika upload file
         if file and file.filename != '':
             try:
                 filename = file.filename.lower()
@@ -115,18 +109,16 @@ def index():
                 else:
                     text = ""
 
-                # Pisahkan original text dan title
                 parts = text.strip().split("\n")
                 parts = [p.strip() for p in parts if p.strip()]
 
                 if len(parts) >= 2:
-                    text_input = " ".join(parts[:-1])  # semua kecuali baris terakhir
-                    title_input = parts[-1]            # baris terakhir = title
+                    text_input = " ".join(parts[:-1])
+                    title_input = parts[-1]
 
             except Exception as e:
                 print(f"Error reading file: {e}")
 
-        # Jika input manual
         if text_input and title_input:
             summary_result = process_summarization(title_input, text_input)
 
@@ -137,6 +129,5 @@ def index():
         text_input=text_input
     )
 
-
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, port=5001)
