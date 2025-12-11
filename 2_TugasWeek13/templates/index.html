@@ -4,15 +4,117 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Automatic Text Correction</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .container{
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 600px;
+        }
+        h2{
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .form-group{
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .form-group label{
+            width: 180px;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-group input[type="text"], 
+        .form-group input[type="number"],
+        .form-group textarea{
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .form-group textarea{
+            height: 60px;
+        }
+
+        .divider{
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #777;
+            font-size: 1.2em;
+        }
+
+        .btn-action{
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #ccc;
+            border: 1px solid #999;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        .btn-action:hover{
+            background-color: #bbb;
+        }
+
+        .result-box{
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
 </head>
 <body>
-    <h1>Automatic Correction</h1>
+    <div class="container">
+        <h2>Automatic Text Correction</h2>
+        
+        <form action="/" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Input answer keys: </label>
+                <textarea name="answerKeys" placeholder="Pisahkan kunci jawaban dengan Enter (Baris baru)"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Input student answer: </label>
+                <input type="text" name="studentAnswer" placeholder="Jawaban siswa...">
+            </div>
 
-    <label>Input Answer Keys</label><input type="text" id="answerKeys"><br><br>
-    <label>Input Student Answer Keys</label><input type="text" id="StudentAnswerKeys"><br><br>
-    <label>Choose file</label><input type="text" id="answerKeys"><br><br><button id="upload">Choose</button>
-    <button id="startCorrection">Start Correction</button>
-    <label>Student Point</label><input type="text" id="studentScore"><br><br>
-    
+            <div class="form-group">
+                <label>Max Point: </label>
+                <input type="number" name="maxPoint" value="10">
+            </div>
+
+            <div class="divider">OR</div>
+
+            <div class="form-group">
+                <label>Choose File (.txt): </label>
+                <input type="file" name="fileInput" accept=".txt">
+            </div>
+            
+            <button type="submit" class="btn-action">Start Correction</button>
+
+            <div class="result-box form-group">
+                <label>Student Point: </label>
+                <input type="text" value="{{ result }}" readonly style="font-weight: bold; font-size: 1.1em; color: #333;">
+            </div>
+        </form>
+    </div>
 </body>
 </html>
